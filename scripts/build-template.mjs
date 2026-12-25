@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 由 src/ 產生 skills/figdoc/templates/ 下的 diagram.html（單圖頁）與 doc.html（圖文頁）。
+// 由 src/ 產生 skills/figdoc/templates/ 下的 doc.html（圖文頁）。
 //
 //   node scripts/build-template.mjs          產生樣板
 //   node scripts/build-template.mjs --check  只檢查樣板是否與 src/ 一致（CI 用），不一致時以非 0 結束
 //
 // 處理：去除 CSS 與 JS 的註解、行首縮排與空行（不改名、不重排，避免引入依賴），
-// 內嵌到 src/template.html，並以內嵌後的 script 內容計算 CSP 的 sha256。
+// 內嵌到 src/template-doc.html，並以內嵌後的 script 內容計算 CSP 的 sha256。
 // 不要直接修改產出的樣板，改 src/ 後重新執行本腳本。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -109,9 +109,7 @@ const AsyncFunction = (async () => {}).constructor;
 try { new AsyncFunction(js); } catch (e) { console.error(`src/viewer.js 壓縮後語法錯誤：${e.message}`); process.exit(1); }
 // Agent 以 grep '{{' 檢查佔位符是否都已替換；樣式與程式裡不能出現這個字串，否則會誤判。
 if (/\{\{/.test(css + js)) { console.error('src/viewer.css 或 src/viewer.js 含有 {{，會干擾 Agent 檢查佔位符'); process.exit(1); }
-// 兩個樣板共用同一份樣式與程式，CSP hash 也相同。
 const TEMPLATES = [
-  ['src/template.html', 'skills/figdoc/templates/diagram.html'],
   ['src/template-doc.html', 'skills/figdoc/templates/doc.html'],
 ];
 const check = process.argv.includes('--check');

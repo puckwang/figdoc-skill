@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+### Added
+- Added writing principles for the page: they only state what the reader must get (the conclusion first, decisions that are easy to find, no hidden limits); the agent picks sections, order and form to suit the topic
+- Added reference layouts for proposals (`templates/proposal.html`), investigations, comparisons, reviews and explanations, for when the agent has no better arrangement
+- Added wireframe components: show web or app screens on the page and compare options side by side. They are for looks only and cannot be operated
+- Added links to local files: a page can link to prototypes and screenshots in its own folder (`.html`, `.png`, `.jpg`, `.webp`)
+### Changed
+- Reports, proposals, analyses, comparisons and reviews now become an article page without you having to ask for one; answers that fit in three sentences stay in the chat
+- The agent now writes the text first and then picks the paragraphs that need a diagram. The page must make sense with every diagram removed, and a report may have no diagram at all
+- A diagram that exceeds the ASCII limits now becomes a page that also holds the explanation; when you ask for just a diagram, the page has a one- or two-sentence conclusion and the diagram
+### Fixed
+- Pages without a diagram no longer load Mermaid, so a text-only report also opens correctly offline
+### Removed
+- **Breaking**: Removed the single-diagram page (`templates/diagram.html`); anything that references it should use `templates/doc.html`. HTML files already produced keep working, and clicking a diagram card still opens the single-diagram view
+
 ## [1.5.0] - 2026-12-07
 ### Added
 - Added the article page (`templates/doc.html`): an article with diagrams shown as cards between the paragraphs. Click a card to open the single-diagram view; press Esc, "Back to document" or the browser's Back button to return
@@ -87,7 +102,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - Fix the claude.ai sync failure (PR #2)
 
-[Unreleased]: https://github.com/puckwang/figdoc-skill/compare/1.5.0...HEAD
+[Unreleased]: https://github.com/puckwang/figdoc-skill/compare/1.6.0...HEAD
+[1.6.0]: https://github.com/puckwang/figdoc-skill/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/puckwang/figdoc-skill/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/puckwang/figdoc-skill/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/puckwang/figdoc-skill/compare/1.2.0...1.3.0

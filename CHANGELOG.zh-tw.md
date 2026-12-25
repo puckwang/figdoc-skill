@@ -9,6 +9,21 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+### Added
+- 新增圖文頁的寫作原則：只規定讀者要得到什麼（開頭有結論、找得到要決定的事、不隱藏限制），章節、順序與呈現方式由 Agent 依主題決定
+- 新增參考範本：提案（`templates/proposal.html`）與問題調查、比較、審查、解釋的安排，Agent 想不出更適合的安排時使用
+- 新增線框稿元件：可在圖文頁畫出網頁或 App 的畫面，並排比較幾種做法。只有外觀，不能操作
+- 新增本機檔案連結：圖文頁可以連到同資料夾內的原型與截圖（`.html`、`.png`、`.jpg`、`.webp`）
+### Changed
+- 調整報告、提案、分析、比較與審查結果的產出：不必說要頁面，一律輸出成圖文頁；三句話內說得完的仍留在對話
+- 調整圖文頁的寫法：先寫文字，再挑出需要圖的段落；拿掉所有圖仍要讀得懂，報告可以沒有圖
+- 調整超過 ASCII 上限的圖：改用圖文頁，解釋也寫在頁面裡；只要一張圖時，內容是一到兩句結論加上圖
+### Fixed
+- 修正沒有圖的頁面也載入 Mermaid 的問題，只有文字的報告離線也能正常開啟
+### Removed
+- **不相容**：移除單圖頁（`templates/diagram.html`），直接引用它的要改用 `templates/doc.html`。已產出的 HTML 不受影響，點圖卡仍可進入單圖檢視
+
 ## [1.5.0] - 2026-12-07
 ### Added
 - 新增圖文頁（`templates/doc.html`）：一篇文章，圖以圖卡穿插在文字之間；點圖卡進入單圖檢視，按 Esc、「回到文件」或瀏覽器的上一頁返回
@@ -87,7 +102,8 @@
 ### Fixed
 - 修正 claude.ai 同步失敗 (PR #2)
 
-[Unreleased]: https://github.com/puckwang/figdoc-skill/compare/1.5.0...HEAD
+[Unreleased]: https://github.com/puckwang/figdoc-skill/compare/1.6.0...HEAD
+[1.6.0]: https://github.com/puckwang/figdoc-skill/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/puckwang/figdoc-skill/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/puckwang/figdoc-skill/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/puckwang/figdoc-skill/compare/1.2.0...1.3.0
