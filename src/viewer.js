@@ -1,10 +1,11 @@
-// figdoc 檢視頁程式。由 scripts/build-template.mjs 去除註解後內嵌到 skills/figdoc/templates/diagram.html，並自動計算 CSP 的 sha256。
+// figdoc 檢視頁程式。由 scripts/build-template.mjs 去除註解後內嵌到 skills/figdoc/templates/doc.html，並自動計算 CSP 的 sha256。
 //
-// 頁面為單圖檢視：一次顯示一張圖並撐滿視窗、自動符合大小，其餘介面都由程式產生並浮在圖上：
+// 頁面是一篇文章，圖以圖卡穿插在文字之間；點圖卡（或網址帶 #diagram-N）進入單圖檢視，Esc 返回。
+// 單圖檢視一次顯示一張圖並撐滿視窗、自動符合大小，其餘介面都由程式產生並浮在圖上：
 // - 左上：目錄（依各圖 <h2> 產生）。兩張圖以上時可用下拉清單、‹ ›、PageUp／PageDown 或目錄內的 ←／→ 切換，
 //   網址同步為 #diagram-N。
 // - 右上：說明視窗開關、⚙ 設定（模式、方向、Theme，存在 localStorage）、全螢幕（瀏覽器不支援時不顯示）。
-// - 說明視窗：預設收合成左上小卡（目前這張圖的標題與一句話結論）；展開後顯示頁面標題、摘要、圖例與原始碼；
+// - 說明視窗：預設收合成左上小卡（目前這張圖的標題與一句話結論）；展開後顯示圖例與原始碼；
 //   展開狀態存在 localStorage。
 // - 下方工具列：縮放、全圖（符合視窗）、個別方向；⋯ 選單內有匯出選項（大小 1x／2x／4x／最大、版面 只有圖／卡片、
 //   配色 同畫面／淺色／深色，存在 localStorage）、下載 PNG／JPEG／WebP／PDF（點陣，解析度依大小）／SVG、
@@ -157,15 +158,18 @@ function setStatus(kind, text, extra) {
   if (extra) statusEl.append(extra);
 }
 
-// ---- 圖文頁（<html data-layout="doc">）：<main> 是一篇文章，文字段落之間穿插 section.diagram。----
+// ---- 文章：<main> 是一篇文章，文字段落之間穿插 section.diagram。----
 // 閱讀時各圖以圖卡顯示在文章裡；點圖卡進入原本的單圖檢視（html.viewing），Esc 或「回到文件」返回。
-const DOC = document.documentElement.dataset.layout === 'doc';
-let viewing = !DOC;
+let viewing = false;
 // 文章內容由 Agent 寫入，可能混入不可信的資料：只留白名單內的元素與屬性，其餘在載入 Mermaid 之前移除。
 // script 與事件屬性另有 CSP 擋下；這裡擋的是 CSP 管不到的元素（meta、base、form、iframe、svg、style 等）與屬性（style、id、on*）。
 const DOC_TAGS = new Set(['H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'CODE', 'PRE',
   'STRONG', 'EM', 'B', 'I', 'A', 'BR', 'HR', 'BLOCKQUOTE', 'SPAN', 'DIV', 'DL', 'DT', 'DD', 'KBD', 'MARK', 'SUB', 'SUP']);
-const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted']);
+const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted',
+  // 線框稿：只有外觀，沒有互動。
+  'mocks', 'mock', 'm-screen', 'm-bar', 'm-cols', 'm-side', 'm-row', 'm-field', 'm-btn', 'm-primary', 'm-dialog']);
+// 同資料夾（含子資料夾）裡的畫面檔。不含 scheme、開頭的 /、..、% 與反斜線，連不到資料夾以外的檔案。
+const DOC_FILE = /^(?:[\p{L}\p{N}_-]+\/)*[\p{L}\p{N}_-]+\.(?:html|png|jpg|jpeg|webp)$/u;
 let docRemoved = 0;
 function cleanDoc(node, top = true) {
   for (const child of [...node.children]) {
@@ -179,7 +183,7 @@ function cleanDoc(node, top = true) {
         const keep = v.split(/\s+/).filter((c) => DOC_CLASSES.has(c));
         if (keep.length) child.setAttribute('class', keep.join(' '));
         else child.removeAttribute('class');
-      } else if (child.tagName === 'A' && a.name === 'href' && /^https?:\/\/[^\s]+$/i.test(v)) {
+      } else if (child.tagName === 'A' && a.name === 'href' && (/^https?:\/\/[^\s]+$/i.test(v) || DOC_FILE.test(v))) {
         child.setAttribute('href', v);
       } else if (cell && (a.name === 'colspan' || a.name === 'rowspan') && /^[1-9]\d?$/.test(v)) {
         child.setAttribute(a.name, v);
@@ -188,15 +192,13 @@ function cleanDoc(node, top = true) {
         docRemoved++;
       }
     }
-    // 外部連結另開視窗，不帶 opener 與 referrer。
+    // 連結另開視窗，不帶 opener 與 referrer。
     if (child.tagName === 'A' && child.hasAttribute('href')) { child.setAttribute('target', '_blank'); child.setAttribute('rel', 'noopener noreferrer'); }
     cleanDoc(child, false);
   }
 }
-if (DOC) {
-  const article = document.querySelector('main');
-  if (article) cleanDoc(article);
-}
+const article = document.querySelector('main');
+cleanDoc(article);
 
 function load(key, allowed, fallback) {
   try {
@@ -316,9 +318,10 @@ async function elkIsActive(mermaid) {
   }
 }
 
-let mermaid;
+// 沒有圖的報告不需要 Mermaid，離線時也能完整顯示。
+let mermaid = null;
 try {
-  ({ default: mermaid } = await import(MERMAID_URL));
+  if (article.querySelector('section.diagram')) ({ default: mermaid } = await import(MERMAID_URL));
 } catch (e) {
   setStatus('error', T.loadFail);
   throw e;
@@ -327,6 +330,7 @@ try {
 const font = getComputedStyle(document.documentElement).getPropertyValue('--font').trim();
 await document.fonts.ready;
 function initMermaid() {
+  if (!mermaid) return;
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
@@ -1083,9 +1087,6 @@ credit.append(...[T.madeWith, `figdoc v${APP.version}`, T.madeWithAfter].filter(
 
 // 觸控裝置用精簡版提示，不列出滾輪與鍵盤操作。
 const hint = el('p', { id: 'canvas-hint', class: 'hint' }, matchMedia('(any-pointer: fine)').matches ? T.hint : T.hintTouch);
-const headerEl = document.querySelector('header');
-// 圖文頁的標題留在文章開頭。
-if (headerEl && !DOC) info.append(headerEl);
 page.prepend(info);
 const notes = new Map();
 
@@ -2236,7 +2237,7 @@ if (multi) {
 }
 document.body.append(nav, actions, selbar, penbar, toast, selLive);
 
-// ---- 圖文頁：圖卡、回到文件、本頁內容 ----
+// ---- 圖卡、回到文件、本頁內容 ----
 const cards = new Map();
 let backScroll = 0;
 let lastCard = null;
@@ -2253,7 +2254,6 @@ function syncCard(d) {
   box.replaceChildren(document.importNode(svg, true));
 }
 function enterViewer(k, from = null) {
-  if (!DOC) return;
   if (!viewing) {
     backScroll = scrollY;
     lastCard = from;
@@ -2265,7 +2265,7 @@ function enterViewer(k, from = null) {
   requestAnimationFrame(() => { measure(); curDiagram()?.canvas.focus({ preventScroll: true }); });
 }
 function exitViewer() {
-  if (!DOC || !viewing) return;
+  if (!viewing) return;
   if (penOn) setPen(false);
   clearSelection();
   popovers.forEach((p) => p.set(false));
@@ -2281,49 +2281,46 @@ function leaveViewer() {
   if (pushed) history.back();
   else exitViewer();
 }
-if (DOC) {
-  document.documentElement.classList.add('doc');
-  const article = document.querySelector('main');
-  // 寬表格在窄螢幕上各自橫向捲動，不撐破版面。
-  article.querySelectorAll(':scope > table').forEach((table) => {
-    const wrap = el('div', { class: 'table-wrap' });
-    table.before(wrap);
-    wrap.append(table);
+document.documentElement.classList.add('doc');
+// 寬表格在窄螢幕上各自橫向捲動，不撐破版面。
+article.querySelectorAll(':scope > table').forEach((table) => {
+  const wrap = el('div', { class: 'table-wrap' });
+  table.before(wrap);
+  wrap.append(table);
+});
+sections.forEach((section, k) => {
+  const title = section.dataset.title;
+  const btn = el('button', { type: 'button', class: 'fig-open', 'aria-label': `${T.figOpen}: ${title}` });
+  btn.append(el('span', { class: 'fig-canvas' }));
+  const cap = el('figcaption');
+  const text = el('span');
+  text.append(el('strong', {}, title));
+  const caption = notes.get(section)?.querySelector('.caption')?.textContent.trim();
+  if (caption) text.append(' ', caption);
+  cap.append(text, el('span', { class: 'fig-hint', 'aria-hidden': 'true' }, T.figHint));
+  const fig = el('figure', { class: 'fig' });
+  fig.append(btn, cap);
+  section.before(fig);
+  cards.set(section, fig);
+  btn.addEventListener('click', () => enterViewer(k, btn));
+});
+const backBtn = el('button', { type: 'button', class: 'back', title: `${T.back} (Esc)` }, `← ${T.back}`);
+backBtn.addEventListener('click', leaveViewer);
+nav.prepend(backBtn);
+// 本頁內容：三個以上的 h2 才產生。
+const heads = [...article.querySelectorAll(':scope > h2')];
+if (heads.length >= 3) {
+  const toc = el('nav', { class: 'doc-toc', 'aria-label': T.docToc });
+  const list = el('ol');
+  heads.forEach((h, k) => {
+    h.id = `sec-${k + 1}`;
+    const li = el('li');
+    li.append(el('a', { href: `#${h.id}` }, h.textContent.trim()));
+    list.append(li);
   });
-  sections.forEach((section, k) => {
-    const title = section.dataset.title;
-    const btn = el('button', { type: 'button', class: 'fig-open', 'aria-label': `${T.figOpen}: ${title}` });
-    btn.append(el('span', { class: 'fig-canvas' }));
-    const cap = el('figcaption');
-    const text = el('span');
-    text.append(el('strong', {}, title));
-    const caption = notes.get(section)?.querySelector('.caption')?.textContent.trim();
-    if (caption) text.append(' ', caption);
-    cap.append(text, el('span', { class: 'fig-hint', 'aria-hidden': 'true' }, T.figHint));
-    const fig = el('figure', { class: 'fig' });
-    fig.append(btn, cap);
-    section.before(fig);
-    cards.set(section, fig);
-    btn.addEventListener('click', () => enterViewer(k, btn));
-  });
-  const backBtn = el('button', { type: 'button', class: 'back', title: `${T.back} (Esc)` }, `← ${T.back}`);
-  backBtn.addEventListener('click', leaveViewer);
-  nav.prepend(backBtn);
-  // 本頁內容：三個以上的 h2 才產生。
-  const heads = [...article.querySelectorAll(':scope > h2')];
-  if (heads.length >= 3) {
-    const toc = el('nav', { class: 'doc-toc', 'aria-label': T.docToc });
-    const list = el('ol');
-    heads.forEach((h, k) => {
-      h.id = `sec-${k + 1}`;
-      const li = el('li');
-      li.append(el('a', { href: `#${h.id}` }, h.textContent.trim()));
-      list.append(li);
-    });
-    toc.append(list);
-    article.before(toc);
-    document.documentElement.classList.add('has-toc');
-  }
+  toc.append(list);
+  article.before(toc);
+  document.documentElement.classList.add('has-toc');
 }
 
 // 切換到第 k 張圖：顯示該圖、把它的說明移入說明視窗，並同步網址的 #id。
@@ -2360,8 +2357,7 @@ const hashIndex = () => {
 };
 const fromHash = () => Math.max(0, hashIndex());
 addEventListener('hashchange', () => {
-  if (!DOC) { show(fromHash(), false); return; }
-  // 圖文頁：網址指到某張圖就進入單圖檢視，否則回到文章（例如按了瀏覽器的上一頁，或點了本頁內容的連結）。
+  // 網址指到某張圖就進入單圖檢視，否則回到文章（例如按了瀏覽器的上一頁，或點了本頁內容的連結）。
   const k = hashIndex();
   if (k >= 0) enterViewer(k);
   else exitViewer();
@@ -2430,8 +2426,8 @@ document.addEventListener('keydown', (e) => {
     if (selbar.contains(e.target)) n.el.focus({ preventScroll: true });
     return;
   }
-  // 圖文頁：Esc 回到文件（彈出選單開著時交給選單處理）。
-  if (e.key === 'Escape' && DOC && !popOpen) { leaveViewer(); return; }
+  // Esc 回到文件（彈出選單開著時交給選單處理）。
+  if (e.key === 'Escape' && !popOpen) { leaveViewer(); return; }
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   // ?：展開說明視窗並捲到操作提示；在原始碼、輸入框與選單內不攔截。
   if (e.key === '?' && !e.target.closest?.('pre, input, textarea, select, .pop')) {
@@ -2498,8 +2494,8 @@ const measure = () => {
 const bars = new ResizeObserver(() => requestAnimationFrame(measure));
 [nav, actions, info, penbar, ...document.querySelectorAll('.toolbar')].forEach((x) => bars.observe(x));
 show(fromHash());
-// 圖文頁：網址直接指到某張圖時，一開始就進入單圖檢視。
-if (DOC && hashIndex() >= 0) enterViewer(hashIndex());
+// 網址直接指到某張圖時，一開始就進入單圖檢視。
+if (hashIndex() >= 0) enterViewer(hashIndex());
 
 systemDark.addEventListener('change', async () => {
   if (mode === 'auto' && theme === 'auto') await renderAll();
@@ -2523,7 +2519,7 @@ await renderAll();
 badCount += diagrams.filter((d) => !d.ok).length;
 
 // 先檢查 ELK，錯誤回報裡才有正確的排版資訊。
-elkOk = await serial(() => elkIsActive(mermaid));
+elkOk = !mermaid || await serial(() => elkIsActive(mermaid));
 if (badCount) {
   setStatus('error', T.some(diagrams.filter((d) => d.ok).length, badCount), reportButton(null));
 } else if (!elkOk) {

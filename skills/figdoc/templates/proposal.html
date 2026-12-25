@@ -1,0 +1,96 @@
+<!--
+  提案的參考範本，不是必填的表格。有更適合這個主題的安排時，不必照它；用得到的部分填好後放進 doc.html 的 {{CONTENT}}。
+  - doc.html 的 {{TITLE}} 寫「提案：<變更的名稱>」，{{SUMMARY}} 寫「<日期> · <狀態>」，狀態用「等你決定」「已決定，還沒開工」「實作中」或「已完成」。
+  - 章節可以增刪、改名、換順序。沒有內容的整段刪除，不說明為什麼沒有；名稱用使用者的語言。
+  - 必須做到的事見 references/doc-page.md 第 5 節。
+  - 替換所有 {{…}}；本檔的註解都不放進頁面。
+-->
+<h2>摘要</h2>
+<p class="lead">{{一句話寫改成什麼}}</p>
+<dl>
+  <dt>為什麼</dt><dd>{{現在的問題，附一個數字或現象}}</dd>
+  <dt>代價</dt><dd>{{改完後變差的事}}</dd>
+  <dt>範圍</dt><dd>{{讀者會以為有、其實不含的}}</dd>
+  <dt>請確認</dt><dd>{{需求不明確時，你採用的假設}}</dd>
+</dl>
+
+<h2>需要你決定</h2>
+<ol>
+  <li><strong class="decide">{{問題}}</strong>　建議：{{建議}}。{{選另一邊的代價}}。</li>
+</ol>
+
+<h2>畫面</h2>
+<p>{{使用者在哪裡、怎麼操作。有幾種做法時寫建議哪一個}}</p>
+<div class="mocks">
+  <div class="mock">
+    <h3>A. {{做法}}</h3>
+    <div class="m-screen">
+      <div class="m-bar">{{頁面名稱}}</div>
+      <div class="m-row"><span>{{項目}}</span><span class="m-btn">{{按鈕}}</span></div>
+    </div>
+    <p>{{適合的情況與代價}}</p>
+  </div>
+</div>
+
+<h2>架構</h2>
+<p>綠色是新增，黃色是修改。{{要看的重點，以及圖上畫不出來的前提}}</p>
+<section class="diagram">
+  <h2>{{圖的標題}}</h2>
+  <p class="caption">{{一句話結論}}</p>
+  <script type="text/plain" class="mermaid-src">
+---
+config:
+  layout: elk
+---
+flowchart LR
+  a["{{既有元件}}"] --> b["{{修改的元件}}"]:::changed
+  b --> c["{{新增的元件}}"]:::added
+  classDef added stroke:#1a7f37,stroke-width:2px,fill:#dafbe1,color:#1f2328
+  classDef changed stroke:#9a6700,stroke-width:2px,fill:#fff8c5,color:#1f2328
+  </script>
+</section>
+
+<h2>運作原理</h2>
+<p>{{一次典型的操作，從開始到完成；失敗與重試怎麼發生}}</p>
+<!-- 跨元件的呼叫順序有變時，在這裡放一張 sequenceDiagram。 -->
+<table>
+  <tr><th>狀態</th><th>何時進入</th><th>你可以做</th></tr>
+  <tr><td>{{狀態}}</td><td>{{條件}}</td><td>{{操作}}</td></tr>
+</table>
+
+<h2>我選的作法</h2>
+<table>
+  <tr><th>項目</th><th>選擇</th><th>捨棄</th><th>理由</th></tr>
+  <tr><td>{{決定}}</td><td>{{選擇}}</td><td>{{替代方案}}</td><td>{{理由}}</td></tr>
+</table>
+<p>{{數字的來源：實測或估計。有沒有新套件}}</p>
+
+<h2>對外的變更</h2>
+<pre><code>{{新的命令、API 或輸出文字的一個實例}}</code></pre>
+<table>
+  <tr><th>項目</th><th>現在</th><th>改成</th></tr>
+  <tr><td>{{介面或設定}}</td><td>{{現況}}</td><td>{{變更後}}</td></tr>
+</table>
+
+<h2>安全與限制</h2>
+<table>
+  <tr><th>情況</th><th>行為</th><th>擋住什麼</th></tr>
+  <tr><td>{{情況}}</td><td>{{行為}}</td><td>{{防的是什麼}}</td></tr>
+</table>
+<p>擋不住的：</p>
+<ul>
+  <li>{{擋不住的事，一點一句}}</li>
+</ul>
+
+<h2>還不知道的事</h2>
+<ul>
+  <li>{{沒測、沒查到或靠推論的事}}</li>
+</ul>
+
+<h2>實作順序</h2>
+<ol>
+  <li><strong>{{階段}}</strong>：{{做完後能用什麼}}</li>
+</ol>
+
+<h2>文件落點</h2>
+<p><code>{{要改的文件}}</code>、<code>{{要新增的文件}}</code> (新增)</p>

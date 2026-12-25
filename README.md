@@ -4,9 +4,9 @@ English | [台灣中文](README.zh-tw.md)
 
 Formerly `diagram-first`.
 
-> A picture is worth a thousand words. When an agent explains a flow, an architecture, a state machine or a call sequence, it adds a diagram so you understand faster.
+> A picture is worth a thousand words. When an agent explains a flow, an architecture, a state machine or a call sequence, it adds a diagram so you understand faster. When you ask for a report, it hands you a page that reads on its own, not just a picture.
 
-`figdoc` is an [Agent Skill](https://agentskills.io). Whenever an explanation involves multiple steps, branches, component relationships, state transitions, call order, timelines or data comparisons, the agent attaches a diagram on its own, without being asked. It is also used when you explicitly ask for a flowchart, an architecture diagram or a sequence diagram.
+`figdoc` is an [Agent Skill](https://agentskills.io). Whenever an explanation involves multiple steps, branches, component relationships, state transitions, call order, timelines or data comparisons, the agent attaches a diagram on its own, without being asked. It is also used when you ask for a report, a proposal or a comparison, or explicitly ask for a flowchart, an architecture diagram or a sequence diagram.
 
 > This is a personal project. It is not an official Anthropic project.
 
@@ -34,49 +34,41 @@ The skill's instructions are written in Traditional Chinese (Taiwan). Diagram la
 > Last: amount > card limit -> Reject LIMIT_EXCEEDED
 > ```
 
-### HTML for larger diagrams
+### A page for reports and larger diagrams
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/html-example-dark.png">
-  <img alt="HTML output: a checkout flowchart and a payment sequence diagram, with a table of contents and view controls" src="docs/images/html-example-light.png">
+  <img alt="Page output: a checkout proposal with what changes, why and at what cost, the open decisions and an architecture card" src="docs/images/html-example-light.png">
 </picture>
 
+- An article first: conclusion, decisions, reasons and limits in text, with diagrams only where they help
 - Light / dark mode and Mermaid themes
 - Horizontal layout on landscape screens, plus a direction switch for each diagram
 - Infinite canvas: drag anywhere or scroll with two fingers on a trackpad to pan; mouse wheel, pinch or Ctrl/⌘ + wheel to zoom; plus fullscreen
 - Download as SVG / PNG / JPEG / WebP / PDF at 1x / 2x / 4x / max size, as the diagram alone or a card with title and caption, print a vector PDF, or copy as an image
 - Draw on the diagram while discussing it (pen, highlighter, laser pointer), and export it with the ink
 - Click or Tab to a node to highlight its upstream and downstream, and copy a node reference or an issue report back to the agent
-- Single-diagram view: one diagram fills the window; switch with the contents menu, ‹ ›, or PageUp/PageDown, with buttons and notes floating on top
+- Click a diagram card for the single-diagram view: one diagram fills the window; switch with the contents menu, ‹ ›, or PageUp/PageDown, with buttons and notes floating on top
 
-## Four output paths
+## Three output paths
 
 ```text
-              +---------------------+
-              | Need a diagram? [1] |
-              +---------------------+
-                         |
-          +--------------+--------------+
-          |                             |
-          v                             v
- +-----------------+           +-----------------+
- |  Chat     [2]   |           |  Document  [3]  |
- +-----------------+           +-----------------+
-     |         |                        |
-     v         v                        v
- +-------+ +-------+           +-----------------+
- | ASCII | | HTML  |           | Mermaid block   |
- +-------+ +-------+           +-----------------+
+Writing into a repo or an existing document?
+|
++- Yes -> Doc: Mermaid code block
+`- No -> A report, or two or more diagrams?
+      +- Yes -> Page
+      `- No -> Diagram within the ASCII limits?
+            +- Yes -> ASCII in the chat
+            `- No -> Page: an explanation, or just a short
+                    conclusion when only a diagram was asked for
 ```
-
-Legend: [1] decide whether a diagram helps; [2] explaining in the chat, ASCII or HTML depending on complexity; [3] writing into a README, ADR, design doc and so on.
 
 | Path | When | Output |
 |---|---|---|
 | **ASCII** | Simple diagrams in the chat: at most 5 nodes, at most 3 exits per branch, no crossing lines, no loops back, one direction | A `text` code block in the chat, with a legend |
-| **HTML** | Diagrams in the chat that exceed the ASCII limits | A local HTML file rendered with Mermaid 12.1.0 (ELK layout), opened in the browser (see [Examples](#examples)). Without a local file system it falls back to an Artifact, a sent file, or a Mermaid code block |
 | **Doc** | Writing or updating a document | An embedded Mermaid code block using stable diagram types only, plus an ASCII fallback when the target platform needs one |
-| **Page** | Handing you something to read that mixes text and diagrams (a proposal, a design note, a report) | A local HTML file: an article with diagrams shown as cards between the paragraphs. Click a card to open the same single-diagram view as HTML; press Esc to go back |
+| **Page** | A report, proposal, design note, analysis, comparison or review; two or more diagrams; or a single diagram that exceeds the ASCII limits | A local HTML file, opened in the browser: an article that stands on its own, with diagrams (Mermaid 12.1.0, ELK layout) shown as cards only where they help. Click a card for the single-diagram view; press Esc to go back. Without a local file system it falls back to an Artifact, a sent file, or text plus a Mermaid code block |
 
 No diagram is added when the answer is a sentence or two, when a diagram carries no more information than the text, when the same diagram was already drawn in the conversation, or when you say you do not want diagrams.
 
@@ -116,10 +108,10 @@ skills/figdoc/
 |   +-- ascii-spec.md         ASCII rules, templates, self-check
 |   +-- mermaid-guide.md      28 diagram types, general rules, examples, troubleshooting
 |   +-- doc-embedding.md      Document platforms, ASCII fallback rules
-|   `-- doc-page.md           Page structure, allowed HTML, converting from Markdown
+|   `-- doc-page.md           Page structure, allowed HTML, converting from Markdown, proposals
 `-- templates/
-    +-- diagram.html          HTML template (Mermaid 12.1.0)
-    +-- doc.html              Page template (shares styles and script with diagram.html)
+    +-- doc.html              Page template (Mermaid 12.1.0)
+    +-- proposal.html         Reference layout for proposals, optional to follow
     `-- doc-section.md        Document embedding template
 ```
 
@@ -129,11 +121,10 @@ The skill contains no scripts. When it produces HTML, the agent only runs `mkdir
 
 ### Changing the HTML template
 
-`templates/diagram.html` and `templates/doc.html` are generated; do not edit them directly:
+`templates/doc.html` is generated; do not edit it directly:
 
 ```text
 src/
-+-- template.html             Single-diagram page skeleton and placeholder notes for the agent
 +-- template-doc.html         Article page skeleton and placeholder notes for the agent
 +-- viewer.css                Viewer styles (commented)
 `-- viewer.js                 Viewer script (commented)

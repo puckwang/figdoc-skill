@@ -4,9 +4,9 @@
 
 原名 `diagram-first`。
 
-> 文不如圖。Agent 說明流程、架構、狀態或呼叫順序時，會主動附上圖，幫助你更快理解。
+> 文不如圖。Agent 說明流程、架構、狀態或呼叫順序時，會主動附上圖，幫助你更快理解；你要報告時，交付的是可單獨讀懂的頁面，不是只有一張圖。
 
-`figdoc` 是一個 [Agent Skill](https://agentskills.io)。說明內容出現多步驟、分支、元件關係、狀態轉換、呼叫順序、時程或數據比較時，Agent 會主動附圖，不需要你開口；你明確要求畫流程圖、架構圖、sequence diagram 時，也會使用這個 Skill。
+`figdoc` 是一個 [Agent Skill](https://agentskills.io)。說明內容出現多步驟、分支、元件關係、狀態轉換、呼叫順序、時程或數據比較時，Agent 會主動附圖，不需要你開口；你要報告、提案、比較，或明確要求畫流程圖、架構圖、sequence diagram 時，也會使用這個 Skill。
 
 > 本專案為個人作品，並非 Anthropic 官方專案。
 
@@ -32,49 +32,40 @@
 > 最後：金額 > 卡片額度 -> Reject LIMIT_EXCEEDED
 > ```
 
-### 較大的圖用 HTML
+### 報告與較大的圖用圖文頁
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/html-example-zh-tw-dark.png">
-  <img alt="HTML 產出：結帳流程圖與付款 sequence diagram，含目錄與檢視控制項" src="docs/images/html-example-zh-tw-light.png">
+  <img alt="圖文頁產出：結帳流程的提案，含改什麼、為什麼、代價、要決定的事與架構圖卡" src="docs/images/html-example-zh-tw-light.png">
 </picture>
 
+- 以文章為主：結論、要決定的事、理由與限制都寫成文字，圖只放在需要的段落
 - 淺色／深色模式與 Mermaid Theme
 - 橫向螢幕自動轉為水平，也可個別切換每張圖的方向
 - 無限畫布：任意位置拖曳或觸控板雙指平移，滑鼠滾輪、捏合或 Ctrl／⌘＋滾輪縮放，並支援全螢幕
 - 以 1x／2x／4x／最大尺寸下載 SVG／PNG／JPEG／WebP／PDF，可選只有圖或帶標題與結論的卡片，列印向量 PDF，或複製成圖片
 - 討論時可在圖上畫線（筆、螢光筆、雷射筆），並連同筆跡匯出
 - 點擊或 Tab 到節點即高亮上下游，可複製節點引用或問題回報貼回給 Agent
-- 單圖檢視：一次一張圖撐滿視窗，用目錄、‹ › 或 PageUp／PageDown 切換，按鈕與說明都浮在圖上
+- 點圖卡進入單圖檢視：一次一張圖撐滿視窗，用目錄、‹ › 或 PageUp／PageDown 切換，按鈕與說明都浮在圖上
 
-## 四種產出方式
+## 三種產出方式
 
 ```text
-              +---------------------+
-              | Need a diagram? [1] |
-              +---------------------+
-                         |
-          +--------------+--------------+
-          |                             |
-          v                             v
- +-----------------+           +-----------------+
- |  Chat     [2]   |           |  Document  [3]  |
- +-----------------+           +-----------------+
-     |         |                        |
-     v         v                        v
- +-------+ +-------+           +-----------------+
- | ASCII | | HTML  |           | Mermaid block   |
- +-------+ +-------+           +-----------------+
+要寫進 repo 或既有文件？
+|
++- 是 -> Doc：Mermaid code block
+`- 否 -> 報告類，或兩張以上的圖？
+      +- 是 -> 圖文頁
+      `- 否 -> 圖在 ASCII 上限內？
+            +- 是 -> 對話中的 ASCII
+            `- 否 -> 圖文頁：解釋加上圖；只要圖時寫一句結論
 ```
-
-圖例：[1] 判斷是否需要附圖；[2] 在對話中說明，依複雜度選擇 ASCII 或 HTML；[3] 寫入 README、ADR、設計文件等。
 
 | 路徑 | 何時使用 | 產出 |
 |---|---|---|
 | **ASCII** | 對話中的簡單圖：節點 ≤ 5、每個分支出口 ≤ 3、沒有交叉線和回流、單一方向 | 直接放在對話中的 `text` code block，附圖例 |
-| **HTML** | 對話中超過 ASCII 上限的複雜圖 | 以 Mermaid 12.1.0(ELK 排版)產生本機 HTML 檔並開啟瀏覽器(見[範例](#範例))；沒有本機檔案系統時，改用 Artifact、傳送檔案，或提供 Mermaid code block |
 | **Doc** | 要寫入或更新文件時 | 嵌入 Mermaid code block，只用穩定圖種；依目標平台決定是否附 ASCII 備案 |
-| **圖文頁** | 要把一份有圖有文的內容（提案、設計說明、報告）交給你閱讀時 | 本機 HTML 檔：一篇文章，圖以圖卡穿插在文字之間；點圖卡進入和 HTML 相同的單圖檢視，按 Esc 返回 |
+| **圖文頁** | 報告、提案、設計說明、分析、比較、審查結果；需要兩張以上的圖；或單張圖超過 ASCII 上限 | 本機 HTML 檔，並開啟瀏覽器：一篇可單獨讀懂的文章，圖（Mermaid 12.1.0，ELK 排版）以圖卡放在需要的段落。點圖卡進入單圖檢視，按 Esc 返回。沒有本機檔案系統時，改用 Artifact、傳送檔案，或文字加上 Mermaid code block |
 
 不會附圖的情況：只有一兩句話的回答、圖的資訊不比文字多、同一段對話已經畫過相同的圖，或你表示不需要圖。
 
@@ -114,10 +105,10 @@ skills/figdoc/
 |   +-- ascii-spec.md         ASCII 規範、樣板、自檢程序
 |   +-- mermaid-guide.md      28 種圖種、通用規則、範例、排查
 |   +-- doc-embedding.md      文件平台對照、ASCII 備案規則
-|   `-- doc-page.md           圖文頁的結構、允許的 HTML、從 Markdown 轉換
+|   `-- doc-page.md           圖文頁的結構、允許的 HTML、從 Markdown 轉換、提案
 `-- templates/
-    +-- diagram.html          HTML 樣板(Mermaid 12.1.0)
-    +-- doc.html              圖文頁樣板(與 diagram.html 共用樣式與程式)
+    +-- doc.html              圖文頁樣板(Mermaid 12.1.0)
+    +-- proposal.html         提案的參考範本，可以不照它
     `-- doc-section.md        文件嵌入樣板
 ```
 
@@ -127,11 +118,10 @@ repo 根目錄另有 `.claude-plugin/plugin.json`，是透過 marketplace 安裝
 
 ### 修改 HTML 樣板
 
-`templates/diagram.html` 與 `templates/doc.html` 由 build 產生，不要直接修改：
+`templates/doc.html` 由 build 產生，不要直接修改：
 
 ```text
 src/
-+-- template.html             單圖頁的骨架與給 Agent 的佔位符說明
 +-- template-doc.html         圖文頁的骨架與給 Agent 的佔位符說明
 +-- viewer.css                檢視頁樣式（含註解）
 `-- viewer.js                 檢視頁程式（含註解）

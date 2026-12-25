@@ -3,12 +3,12 @@
   figdoc 圖文頁樣板：一篇文章，文字段落之間穿插圖。閱讀時圖以圖卡顯示，點圖卡進入單圖檢視。
 
   使用方式（複製本檔後只替換佔位符，不必讀取或改動樣式表與程式區塊；本檔很大，請勿整檔讀取或重寫）：
-  0. cp 本檔到目標路徑，以 grep -n '{{' 找出佔位符所在行，只讀本段註解與 <body> 開頭的佔位符段落。
-  1. 替換 {{LANG}}：使用者語言的 BCP 47 代碼，例如 zh-Hant-TW、en、ja。只能包含英數字與 -。
-  2. 替換 {{TITLE}} 與 {{SUMMARY}}：頁面標題與一句話摘要。
-  3. 替換 {{CONTENT}}：文章內容，寫成 HTML，直接放在 <main> 下。規則見 references/doc-page.md，重點：
+  0. cp 本檔到目標路徑，以 grep 搜尋連續兩個左大括號，找出佔位符所在行，只讀本段註解與 <body> 開頭的佔位符段落。
+  1. 替換 LANG：使用者語言的 BCP 47 代碼，例如 zh-Hant-TW、en、ja。只能包含英數字與 -。
+  2. 替換 TITLE 與 SUMMARY：頁面標題與一句話摘要。
+  3. 替換 CONTENT：文章內容，寫成 HTML，直接放在 <main> 下。規則見 references/doc-page.md，重點：
      - 只能用這些元素：h2 h3 h4 p ul ol li table thead tbody tr th td code pre strong em b i a br hr blockquote span div dl dt dd kbd mark sub sup。
-     - 只能用這些屬性：a 的 href（http 或 https 開頭）、th 與 td 的 colspan 與 rowspan、class（lead、note、decide、muted）。
+     - 只能用這些屬性：a 的 href（http 或 https 開頭，或同資料夾內的 html、圖片檔）、th 與 td 的 colspan 與 rowspan、class（lead、note、decide、muted，以及線框稿的 mocks、mock、m- 開頭的 class）。
        其他元素與屬性會在頁面載入時被移除，並在頁面上方提示。
      - 文字中的 < > & 要寫成 &lt; &gt; &amp;。
      - 每張圖放一個區塊，直接放在 <main> 下，不包在其他元素裡：
@@ -19,8 +19,10 @@
        Mermaid 原始碼
            </script>
          </section>
-       圖例（div.legend）與註解（ol.annotations）的寫法與單圖樣板相同，預設不寫。
-  4. 刪除本段註解，完成後再以 grep -n '{{' 確認沒有殘留。
+       圖例與註解預設不寫；需要時放在 script 之後、section 結束之前，規則見 references/mermaid-guide.md 2.6、2.7：
+           <div class="legend"><ul><li>代號：說明</li></ul></div>
+           <ol class="annotations"><li data-node="節點 id">一句話</li></ol>
+  4. 完成後再以同樣的 grep 確認沒有殘留。本段註解不含佔位符，保留即可，不必刪除。
   5. Mermaid 原始碼中不可出現 script 的結束標籤，必要時改寫標籤。
 
   不要修改樣式表、module script 內的程式、版本號與 CSP。本檔由 repo 的 src/ 以 scripts/build-template.mjs 產生。
@@ -31,7 +33,7 @@
 <html lang="{{LANG}}" data-layout="doc">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+jFacYisuJPGPSwRr2GED67Twu360RlvTLnGlbnVmus=' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j+wg4I1IaZK60cHClAeK/9T3h2lmTm3efSKEs3X0nNY=' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -101,7 +103,6 @@ details pre { background: var(--bg); border: 1px solid var(--border); border-rad
 :where(.toolbar, .float, .controls, .menu, #info) :where(button, select) { min-block-size: 24px; min-inline-size: 24px; }
 @media (pointer: coarse) {
 :where(.toolbar, .float, .controls, .menu, #info) :where(button, select) { min-block-size: 44px; min-inline-size: 44px; }
-#info header h1 { margin-right: 72px !important; }
 }
 .float button[aria-pressed="true"] { background: var(--control-active); box-shadow: 0 0 0 1px var(--border); }
 :where(.toolbar, .float, .controls, #info) :where(button, select, summary):focus-visible, .canvas:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
@@ -187,11 +188,9 @@ html.app .canvas svg g.node.hl-lock .label-container { stroke: var(--hl) !import
 cursor: auto;
 max-height: calc(100dvh - var(--top-h, 48px) - var(--bottom-h, 52px) - 52px); overflow: auto; padding: 12px 16px;
 background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .14); }
-#info header h1 { font-size: 16px; margin: 0 28px 2px 0; line-height: 1.4; }
-#info header .summary { font-size: 14px; }
 #info.card { width: auto; max-width: min(320px, calc(100vw - 24px)); padding: 8px 12px; pointer-events: none; }
 #info.card .expand { pointer-events: auto; }
-#info.card > header, #info.card .notes details, #info.card .close, #info.card .hint { display: none; }
+#info.card .notes details, #info.card .close, #info.card .hint { display: none; }
 #info.card .notes { border-top: 0; margin: 0; padding: 0; }
 @media (min-width: 900px) { #info.card .notes:has(.caption) > h3 { display: none; } }
 @media (max-width: 599px) {
@@ -274,12 +273,28 @@ html.app .canvas svg g.ink path.laser.fade { opacity: 0; }
 [data-layout="doc"] main th { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 [data-layout="doc"] main tr:last-child > td { border-bottom: 0; }
 [data-layout="doc"] main .muted { color: var(--muted); }
-[data-layout="doc"] main .lead { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--hl); border-radius: 6px; padding: 12px 18px; font-size: 17px; }
-[data-layout="doc"] main :is(ul, ol).lead { padding-left: 40px; }
-[data-layout="doc"] main table.lead { padding: 0; }
+[data-layout="doc"] main .lead { font-size: 20px; font-weight: 600; line-height: 1.5; }
+[data-layout="doc"] main dl { display: grid; grid-template-columns: fit-content(9em) 1fr; gap: 6px 20px; }
+[data-layout="doc"] main dt { grid-column: 1; color: var(--muted); }
+[data-layout="doc"] main dd { grid-column: 2; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 [data-layout="doc"] main .note { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 8px 12px; font-size: 14px; }
 [data-layout="doc"] main table.decide { border-color: var(--warn); border-width: 2px; }
 [data-layout="doc"] main :is(span, strong, em, b).decide { color: var(--warn); }
+[data-layout="doc"] main .mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; margin: 16px 0; }
+[data-layout="doc"] main .mocks:has(> .mock > pre) { grid-template-columns: minmax(0, 1fr); }
+[data-layout="doc"] main .mock { min-width: 0; font-size: 15px; }
+[data-layout="doc"] main .mock > :is(h3, h4) { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+[data-layout="doc"] main .mock > :is(p, pre, dl, ul) { margin: 8px 0 0; }
+[data-layout="doc"] main .m-screen { background: var(--surface); border: 1px solid var(--muted); border-radius: 8px; overflow: hidden; font-size: 13px; line-height: 1.5; padding: 0 12px 12px; overflow-wrap: anywhere; }
+[data-layout="doc"] main .m-screen :is(p, ul, ol, table, h3, h4) { margin: 10px 0 0; font-size: 13px; }
+[data-layout="doc"] main .m-bar { margin: 0 -12px; padding: 6px 12px; background: var(--control); border-bottom: 1px solid var(--border); font-weight: 600; }
+[data-layout="doc"] main .m-cols { display: grid; grid-template-columns: minmax(72px, 1fr) 3fr; gap: 12px; }
+[data-layout="doc"] main .m-side { margin-top: 10px; padding-right: 8px; border-right: 1px solid var(--border); color: var(--muted); }
+[data-layout="doc"] main .m-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+[data-layout="doc"] main .m-field { margin-top: 10px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+[data-layout="doc"] main .m-btn { display: inline-block; padding: 4px 12px; border: 1px solid var(--muted); border-radius: 6px; }
+[data-layout="doc"] main .m-primary { background: var(--text); border-color: var(--text); color: var(--surface); }
+[data-layout="doc"] main .m-dialog { margin: 14px 8px 4px; padding: 2px 12px 12px; background: var(--surface); border: 1px solid var(--muted); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
 [data-layout="doc"] main .fig { margin: 16px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .fig-open { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in; }
 .fig-open:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
@@ -322,7 +337,7 @@ html.doc.has-toc.app:not(.viewing) .doc-toc { position: sticky; top: 24px; margi
 section.diagram { break-inside: avoid; }
 html.doc:not(.print-one) section.diagram { display: none !important; }
 html.doc.print-one :is(.doc-toc, main > :not(section.diagram)) { display: none !important; }
-.fig { break-inside: avoid; }
+.fig, .mock { break-inside: avoid; }
 .fig-hint { display: none; }
 html.print-one body { margin: 0; }
 html.print-one .page { padding: 0; }
@@ -355,7 +370,7 @@ const STORE = { mode: 'figdoc:mode', theme: 'figdoc:theme', direction: 'figdoc:d
 layout: 'figdoc:export-layout', palette: 'figdoc:export-palette' };
 const EXPORT = { sizes: ['1', '2', '4', 'max'], side: 16384, area: 64e6 };
 const MERMAID_VERSION = '12.1.0';
-const APP = { version: '1.5.0', repo: 'https://github.com/puckwang/figdoc-skill' };
+const APP = { version: '1.6.0', repo: 'https://github.com/puckwang/figdoc-skill' };
 const ZOOM = { min: 0.1, max: 8, step: 1.25, fitMax: 1.5 };
 const PAN = { keep: 48, threshold: 4, key: 40 };
 const I18N = {
@@ -474,11 +489,12 @@ statusEl.className = 'show ' + kind;
 statusEl.textContent = text;
 if (extra) statusEl.append(extra);
 }
-const DOC = document.documentElement.dataset.layout === 'doc';
-let viewing = !DOC;
+let viewing = false;
 const DOC_TAGS = new Set(['H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'CODE', 'PRE',
 'STRONG', 'EM', 'B', 'I', 'A', 'BR', 'HR', 'BLOCKQUOTE', 'SPAN', 'DIV', 'DL', 'DT', 'DD', 'KBD', 'MARK', 'SUB', 'SUP']);
-const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted']);
+const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted',
+'mocks', 'mock', 'm-screen', 'm-bar', 'm-cols', 'm-side', 'm-row', 'm-field', 'm-btn', 'm-primary', 'm-dialog']);
+const DOC_FILE = /^(?:[\p{L}\p{N}_-]+\/)*[\p{L}\p{N}_-]+\.(?:html|png|jpg|jpeg|webp)$/u;
 let docRemoved = 0;
 function cleanDoc(node, top = true) {
 for (const child of [...node.children]) {
@@ -491,7 +507,7 @@ if (a.name === 'class') {
 const keep = v.split(/\s+/).filter((c) => DOC_CLASSES.has(c));
 if (keep.length) child.setAttribute('class', keep.join(' '));
 else child.removeAttribute('class');
-} else if (child.tagName === 'A' && a.name === 'href' && /^https?:\/\/[^\s]+$/i.test(v)) {
+} else if (child.tagName === 'A' && a.name === 'href' && (/^https?:\/\/[^\s]+$/i.test(v) || DOC_FILE.test(v))) {
 child.setAttribute('href', v);
 } else if (cell && (a.name === 'colspan' || a.name === 'rowspan') && /^[1-9]\d?$/.test(v)) {
 child.setAttribute(a.name, v);
@@ -504,10 +520,8 @@ if (child.tagName === 'A' && child.hasAttribute('href')) { child.setAttribute('t
 cleanDoc(child, false);
 }
 }
-if (DOC) {
 const article = document.querySelector('main');
-if (article) cleanDoc(article);
-}
+cleanDoc(article);
 function load(key, allowed, fallback) {
 try {
 const v = localStorage.getItem(key) ?? localStorage.getItem(key.replace('figdoc:', 'diagram-first:'));
@@ -610,9 +624,9 @@ return strip(a.svg, 'probe-elk') !== strip(b.svg, 'probe-dagre');
 return false;
 }
 }
-let mermaid;
+let mermaid = null;
 try {
-({ default: mermaid } = await import(MERMAID_URL));
+if (article.querySelector('section.diagram')) ({ default: mermaid } = await import(MERMAID_URL));
 } catch (e) {
 setStatus('error', T.loadFail);
 throw e;
@@ -620,6 +634,7 @@ throw e;
 const font = getComputedStyle(document.documentElement).getPropertyValue('--font').trim();
 await document.fonts.ready;
 function initMermaid() {
+if (!mermaid) return;
 mermaid.initialize({
 startOnLoad: false,
 securityLevel: 'strict',
@@ -1258,8 +1273,6 @@ const credit = el('p', { class: 'credit' });
 const repoA = el('a', { href: APP.repo, target: '_blank', rel: 'noopener noreferrer', 'aria-label': T.repoLink }, 'GitHub');
 credit.append(...[T.madeWith, `figdoc v${APP.version}`, T.madeWithAfter].filter(Boolean).join(' '), ' · ', repoA);
 const hint = el('p', { id: 'canvas-hint', class: 'hint' }, matchMedia('(any-pointer: fine)').matches ? T.hint : T.hintTouch);
-const headerEl = document.querySelector('header');
-if (headerEl && !DOC) info.append(headerEl);
 page.prepend(info);
 const notes = new Map();
 for (const [i, section] of sections.entries()) {
@@ -2310,7 +2323,6 @@ svg.setAttribute('aria-hidden', 'true');
 box.replaceChildren(document.importNode(svg, true));
 }
 function enterViewer(k, from = null) {
-if (!DOC) return;
 if (!viewing) {
 backScroll = scrollY;
 lastCard = from;
@@ -2322,7 +2334,7 @@ show(k);
 requestAnimationFrame(() => { measure(); curDiagram()?.canvas.focus({ preventScroll: true }); });
 }
 function exitViewer() {
-if (!DOC || !viewing) return;
+if (!viewing) return;
 if (penOn) setPen(false);
 clearSelection();
 popovers.forEach((p) => p.set(false));
@@ -2337,9 +2349,7 @@ function leaveViewer() {
 if (pushed) history.back();
 else exitViewer();
 }
-if (DOC) {
 document.documentElement.classList.add('doc');
-const article = document.querySelector('main');
 article.querySelectorAll(':scope > table').forEach((table) => {
 const wrap = el('div', { class: 'table-wrap' });
 table.before(wrap);
@@ -2378,7 +2388,6 @@ toc.append(list);
 article.before(toc);
 document.documentElement.classList.add('has-toc');
 }
-}
 function show(k, updateHash = true) {
 popovers.forEach((p) => p.set(false));
 clearSelection();
@@ -2410,7 +2419,6 @@ return sections.findIndex((x) => `#${x.id}` === hash);
 };
 const fromHash = () => Math.max(0, hashIndex());
 addEventListener('hashchange', () => {
-if (!DOC) { show(fromHash(), false); return; }
 const k = hashIndex();
 if (k >= 0) enterViewer(k);
 else exitViewer();
@@ -2470,7 +2478,7 @@ clearSelection();
 if (selbar.contains(e.target)) n.el.focus({ preventScroll: true });
 return;
 }
-if (e.key === 'Escape' && DOC && !popOpen) { leaveViewer(); return; }
+if (e.key === 'Escape' && !popOpen) { leaveViewer(); return; }
 if (e.altKey || e.ctrlKey || e.metaKey) return;
 if (e.key === '?' && !e.target.closest?.('pre, input, textarea, select, .pop')) {
 e.preventDefault();
@@ -2530,7 +2538,7 @@ diagrams.forEach((d) => { if (d.ok && d.fit) fitScreen(d, true); });
 const bars = new ResizeObserver(() => requestAnimationFrame(measure));
 [nav, actions, info, penbar, ...document.querySelectorAll('.toolbar')].forEach((x) => bars.observe(x));
 show(fromHash());
-if (DOC && hashIndex() >= 0) enterViewer(hashIndex());
+if (hashIndex() >= 0) enterViewer(hashIndex());
 systemDark.addEventListener('change', async () => {
 if (mode === 'auto' && theme === 'auto') await renderAll();
 });
@@ -2550,7 +2558,7 @@ else applyView(d);
 });
 await renderAll();
 badCount += diagrams.filter((d) => !d.ok).length;
-elkOk = await serial(() => elkIsActive(mermaid));
+elkOk = !mermaid || await serial(() => elkIsActive(mermaid));
 if (badCount) {
 setStatus('error', T.some(diagrams.filter((d) => d.ok).length, badCount), reportButton(null));
 } else if (!elkOk) {
