@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Added guidance for writing proposals: decisions come with a comparison table and the condition for picking the other option, current gaps come first, a success and a failure example come before the rules, what is not covered sits in the same table as what is, and numbers say where they come from
+### Changed
+- The article page now uses the full window width: diagrams, tables, code and wireframes fill it, while text stays at about 52 CJK characters per line; options shown as commands and output sit side by side on wide screens
+- The settings in the top-right corner now scroll away with the page while reading, so they no longer cover the content
+- Diagram cards now enlarge a diagram up to 1.5 times when it is narrower than the page
+- Rearranged the proposal reference (`templates/proposal.html`) to follow this guidance, and added sections for measured effect, impact, documents to update and sources
+### Fixed
+- Fixed the title being covered by the top-right settings on phones
 
 ## [1.6.0] - 2026-12-25
 ### Added

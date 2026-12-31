@@ -234,11 +234,15 @@
     #info .close { position: absolute; top: 8px; right: 8px; font: 13px var(--font); color: var(--control-text); background: var(--control); border: 0; border-radius: 6px; padding: 0 8px; cursor: pointer; }
   }
   /* 文章（<html data-layout="doc">）的排版。程式載入前也適用，圖卡與本頁內容由程式產生。 */
-  [data-layout="doc"] .page { max-width: 1120px; margin: 0 auto; }
+  /* 滿版寬：圖、表格、程式碼與線框稿用滿視窗；連續閱讀的文字限制行長，寬螢幕上才不會讀到下一行時找不到開頭。 */
+  [data-layout="doc"] { --measure: 52em; }
+  [data-layout="doc"] main > :is(p, ul, ol, dl, blockquote, .note) { max-width: var(--measure); }
   [data-layout="doc"] header { margin: 0 0 20px; }
   [data-layout="doc"] header h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; }
   [data-layout="doc"] main > :is(h2, h3, h4) { line-height: 1.4; scroll-margin-top: 16px; }
   [data-layout="doc"] main > h2 { font-size: 20px; font-weight: 600; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  [data-layout="doc"] main > h2:first-child { margin-top: 0; }
+  [data-layout="doc"] main > p { text-wrap: pretty; }
   [data-layout="doc"] main > h3 { font-size: 17px; font-weight: 600; margin: 28px 0 8px; }
   [data-layout="doc"] main > h4 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
   [data-layout="doc"] main > :is(p, ul, ol, dl, blockquote, pre, div, .table-wrap) { margin: 12px 0; }
@@ -266,8 +270,10 @@
   [data-layout="doc"] main :is(span, strong, em, b).decide { color: var(--warn); }
   /* 線框稿：mocks 並排幾個方案，mock 是一個方案，m-screen 是畫面，其餘是畫面裡的元件。刻意不上色，讓人比較做法而不是配色。 */
   [data-layout="doc"] main .mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; margin: 16px 0; }
-  /* 命令與輸出的一行較長，並排會看不完，改成上下排列。 */
-  [data-layout="doc"] main .mocks:has(> .mock > pre) { grid-template-columns: minmax(0, 1fr); }
+  /* 只有一個畫面時不拉到整個視窗寬。 */
+  [data-layout="doc"] main .mocks:not(:has(> .mock > pre)) > .mock:only-child { max-width: 960px; }
+  /* 命令與輸出的一行較長，放得下約 80 字才並排，否則上下排列。 */
+  [data-layout="doc"] main .mocks:has(> .mock > pre) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 680px), 1fr)); }
   [data-layout="doc"] main .mock { min-width: 0; font-size: 15px; }
   [data-layout="doc"] main .mock > :is(h3, h4) { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
   [data-layout="doc"] main .mock > :is(p, pre, dl, ul) { margin: 8px 0 0; }
@@ -286,7 +292,7 @@
   .fig-open:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
   .fig-canvas { display: block; padding: 20px 16px; background: var(--canvas-light); text-align: center; }
   .fig-canvas.dark { background: var(--canvas-dark); }
-  .fig-canvas svg { display: block; margin: 0 auto; height: auto; max-height: min(70vh, 520px); pointer-events: none; }
+  .fig-canvas svg { display: block; margin: 0 auto; height: auto; max-height: min(76vh, 760px); pointer-events: none; }
   .fig-fail { color: var(--danger); font-size: 14px; }
   .fig figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
   .fig figcaption strong { color: var(--text); font-weight: 600; }
@@ -299,7 +305,11 @@
   @media screen {
     /* 閱讀文章：頁面照常捲動，單圖檢視的介面都收起來，只留右上角的設定。 */
     html.doc.app:not(.viewing), html.doc.app:not(.viewing) body { height: auto; overflow: visible; }
-    html.doc.app:not(.viewing) .page { padding: 32px 24px 96px; }
+    html.doc.app:not(.viewing) .page { padding: 32px clamp(16px, 2.5vw, 48px) 96px; }
+    /* 內容用滿寬度後，固定在右上角的設定會蓋住表格與程式碼，閱讀時改成跟著頁面捲走。 */
+    html.doc.app:not(.viewing) #actions { position: absolute; }
+    /* 標題遇到右上角的設定時換行，不被蓋住。 */
+    html.doc.app:not(.viewing) header::before { content: ""; float: right; width: calc(var(--actions-w, 150px) + 12px); height: 36px; }
     html.doc.app:not(.viewing) main { position: static; }
     html.doc.app:not(.viewing) section.diagram { display: none; }
     html.doc.app:not(.viewing) :is(#nav, #info, #selbar, #penbar, .info-btn) { display: none !important; }
@@ -310,7 +320,7 @@
     html.doc.app.viewing :is(header, .doc-toc, main > :not(section.diagram)) { display: none; }
     html.doc.app.viewing #nav .back { display: inline-block; }
     @media (min-width: 1000px) {
-      html.doc.has-toc.app:not(.viewing) .page { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 40px; align-items: start; }
+      html.doc.has-toc.app:not(.viewing) .page { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 40px; align-items: start; }
       html.doc.has-toc.app:not(.viewing) .page > :not(.doc-toc, main) { grid-column: 1 / -1; }
       html.doc.has-toc.app:not(.viewing) .doc-toc { position: sticky; top: 24px; margin: 0; }
     }

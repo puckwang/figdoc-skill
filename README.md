@@ -42,6 +42,7 @@ The skill's instructions are written in Traditional Chinese (Taiwan). Diagram la
 </picture>
 
 - An article first: conclusion, decisions, reasons and limits in text, with diagrams only where they help
+- Full width: diagrams, tables and code fill the window, while text keeps a readable line length
 - Light / dark mode and Mermaid themes
 - Horizontal layout on landscape screens, plus a direction switch for each diagram
 - Infinite canvas: drag anywhere or scroll with two fingers on a trackpad to pan; mouse wheel, pinch or Ctrl/⌘ + wheel to zoom; plus fullscreen

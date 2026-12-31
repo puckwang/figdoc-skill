@@ -2251,6 +2251,9 @@ function syncCard(d) {
   const svg = d.ok ? new DOMParser().parseFromString(d.svg.split(d.rid).join(`fig-${d.rid}`), 'image/svg+xml').documentElement : null;
   if (!svg || svg.nodeName !== 'svg') { box.replaceChildren(el('span', { class: 'fig-fail' }, T.figFail)); return; }
   svg.setAttribute('aria-hidden', 'true');
+  // Mermaid 以 max-width 限制在原始大小；寬螢幕上圖卡比圖寬很多，放大到最多 1.5 倍，字不會大得突兀。
+  const natural = parseFloat(svg.style.maxWidth);
+  if (natural > 0) svg.style.maxWidth = `${natural * 1.5}px`;
   box.replaceChildren(document.importNode(svg, true));
 }
 function enterViewer(k, from = null) {

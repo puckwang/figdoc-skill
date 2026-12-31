@@ -33,7 +33,7 @@
 <html lang="{{LANG}}" data-layout="doc">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j+wg4I1IaZK60cHClAeK/9T3h2lmTm3efSKEs3X0nNY=' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+iZ4rTOHbUPVp9T956ID2ouC94oPl1sB2iq9wtZHYv4=' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -252,11 +252,14 @@ html.app .canvas svg g.ink path.laser.fade { opacity: 0; }
 #info .caption { margin: 0; }
 #info .close { position: absolute; top: 8px; right: 8px; font: 13px var(--font); color: var(--control-text); background: var(--control); border: 0; border-radius: 6px; padding: 0 8px; cursor: pointer; }
 }
-[data-layout="doc"] .page { max-width: 1120px; margin: 0 auto; }
+[data-layout="doc"] { --measure: 52em; }
+[data-layout="doc"] main > :is(p, ul, ol, dl, blockquote, .note) { max-width: var(--measure); }
 [data-layout="doc"] header { margin: 0 0 20px; }
 [data-layout="doc"] header h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; }
 [data-layout="doc"] main > :is(h2, h3, h4) { line-height: 1.4; scroll-margin-top: 16px; }
 [data-layout="doc"] main > h2 { font-size: 20px; font-weight: 600; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+[data-layout="doc"] main > h2:first-child { margin-top: 0; }
+[data-layout="doc"] main > p { text-wrap: pretty; }
 [data-layout="doc"] main > h3 { font-size: 17px; font-weight: 600; margin: 28px 0 8px; }
 [data-layout="doc"] main > h4 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
 [data-layout="doc"] main > :is(p, ul, ol, dl, blockquote, pre, div, .table-wrap) { margin: 12px 0; }
@@ -281,7 +284,8 @@ html.app .canvas svg g.ink path.laser.fade { opacity: 0; }
 [data-layout="doc"] main table.decide { border-color: var(--warn); border-width: 2px; }
 [data-layout="doc"] main :is(span, strong, em, b).decide { color: var(--warn); }
 [data-layout="doc"] main .mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; margin: 16px 0; }
-[data-layout="doc"] main .mocks:has(> .mock > pre) { grid-template-columns: minmax(0, 1fr); }
+[data-layout="doc"] main .mocks:not(:has(> .mock > pre)) > .mock:only-child { max-width: 960px; }
+[data-layout="doc"] main .mocks:has(> .mock > pre) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 680px), 1fr)); }
 [data-layout="doc"] main .mock { min-width: 0; font-size: 15px; }
 [data-layout="doc"] main .mock > :is(h3, h4) { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
 [data-layout="doc"] main .mock > :is(p, pre, dl, ul) { margin: 8px 0 0; }
@@ -300,7 +304,7 @@ html.app .canvas svg g.ink path.laser.fade { opacity: 0; }
 .fig-open:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .fig-canvas { display: block; padding: 20px 16px; background: var(--canvas-light); text-align: center; }
 .fig-canvas.dark { background: var(--canvas-dark); }
-.fig-canvas svg { display: block; margin: 0 auto; height: auto; max-height: min(70vh, 520px); pointer-events: none; }
+.fig-canvas svg { display: block; margin: 0 auto; height: auto; max-height: min(76vh, 760px); pointer-events: none; }
 .fig-fail { color: var(--danger); font-size: 14px; }
 .fig figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
 .fig figcaption strong { color: var(--text); font-weight: 600; }
@@ -312,7 +316,9 @@ html.app .canvas svg g.ink path.laser.fade { opacity: 0; }
 #nav .back { display: none; }
 @media screen {
 html.doc.app:not(.viewing), html.doc.app:not(.viewing) body { height: auto; overflow: visible; }
-html.doc.app:not(.viewing) .page { padding: 32px 24px 96px; }
+html.doc.app:not(.viewing) .page { padding: 32px clamp(16px, 2.5vw, 48px) 96px; }
+html.doc.app:not(.viewing) #actions { position: absolute; }
+html.doc.app:not(.viewing) header::before { content: ""; float: right; width: calc(var(--actions-w, 150px) + 12px); height: 36px; }
 html.doc.app:not(.viewing) main { position: static; }
 html.doc.app:not(.viewing) section.diagram { display: none; }
 html.doc.app:not(.viewing) :is(#nav, #info, #selbar, #penbar, .info-btn) { display: none !important; }
@@ -321,7 +327,7 @@ html.doc.app:not(.viewing) body > :is([id^="ddiagram-"], [id^="dprobe-"], [id^="
 html.doc.app.viewing :is(header, .doc-toc, main > :not(section.diagram)) { display: none; }
 html.doc.app.viewing #nav .back { display: inline-block; }
 @media (min-width: 1000px) {
-html.doc.has-toc.app:not(.viewing) .page { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 40px; align-items: start; }
+html.doc.has-toc.app:not(.viewing) .page { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 40px; align-items: start; }
 html.doc.has-toc.app:not(.viewing) .page > :not(.doc-toc, main) { grid-column: 1 / -1; }
 html.doc.has-toc.app:not(.viewing) .doc-toc { position: sticky; top: 24px; margin: 0; }
 }
@@ -2320,6 +2326,8 @@ box.classList.toggle('dark', currentTheme().includes('dark'));
 const svg = d.ok ? new DOMParser().parseFromString(d.svg.split(d.rid).join(`fig-${d.rid}`), 'image/svg+xml').documentElement : null;
 if (!svg || svg.nodeName !== 'svg') { box.replaceChildren(el('span', { class: 'fig-fail' }, T.figFail)); return; }
 svg.setAttribute('aria-hidden', 'true');
+const natural = parseFloat(svg.style.maxWidth);
+if (natural > 0) svg.style.maxWidth = `${natural * 1.5}px`;
 box.replaceChildren(document.importNode(svg, true));
 }
 function enterViewer(k, from = null) {
