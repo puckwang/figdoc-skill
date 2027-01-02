@@ -46,7 +46,7 @@ const I18N = {
         zoomIn: '放大', zoomOut: '縮小', zoomActual: '原始大小', reset: '全圖', fitTitle: '符合視窗',
         followPage: '跟隨頁面', fullscreen: '全螢幕', exitFullscreen: '離開全螢幕', toc: '目錄', legend: '圖例',
         info: '說明', close: '收合', expand: '展開說明',
-        back: '回到文件', figOpen: '放大檢視', figHint: '點擊放大', figFail: '這張圖無法顯示，點擊查看原因', docToc: '本頁內容',
+        back: '回到文件', figOpen: '放大檢視', close: '關閉', figHint: '點擊放大', figFail: '這張圖無法顯示，點擊查看原因', docToc: '本頁內容',
         docClean: (n) => `已移除 ${n} 個不允許的 HTML 元素或屬性。`,
         broken: '頁面結構不完整（樣式或標題沒有正確替換），可能顯示異常。可複製問題回報，貼回對話給 Claude。',
         nodeAria: (label, up, down) => `${label}，上游 ${up} 個、下游 ${down} 個`, upstream: '上游', downstream: '下游', none: '無',
@@ -80,7 +80,7 @@ const I18N = {
         zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomActual: 'Actual size', reset: 'Fit', fitTitle: 'Fit to window',
         followPage: 'Follow page', fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', toc: 'Contents', legend: 'Legend',
         info: 'Notes', close: 'Collapse', expand: 'Show notes',
-        back: 'Back to document', figOpen: 'Open diagram', figHint: 'Click to enlarge', figFail: 'This diagram could not be shown. Click to see why.', docToc: 'On this page',
+        back: 'Back to document', figOpen: 'Open diagram', close: 'Close', figHint: 'Click to enlarge', figFail: 'This diagram could not be shown. Click to see why.', docToc: 'On this page',
         docClean: (n) => `Removed ${n} HTML element(s) or attribute(s) that are not allowed.`,
         broken: 'The page structure is incomplete (styles or title were not replaced correctly) and may look wrong. Copy the issue report and paste it into the chat with Claude.',
         nodeAria: (label, up, down) => `${label}, ${up} upstream, ${down} downstream`, upstream: 'Upstream', downstream: 'Downstream', none: 'none',
@@ -114,7 +114,7 @@ const I18N = {
         zoomIn: '拡大', zoomOut: '縮小', zoomActual: '原寸', reset: '全体', fitTitle: '画面に合わせる',
         followPage: 'ページに従う', fullscreen: '全画面', exitFullscreen: '全画面を終了', toc: '目次', legend: '凡例',
         info: '説明', close: '折りたたむ', expand: '説明を開く',
-        back: '文書に戻る', figOpen: '図を拡大', figHint: 'クリックで拡大', figFail: 'この図を表示できません。クリックして原因を確認してください。', docToc: 'このページの内容',
+        back: '文書に戻る', figOpen: '図を拡大', close: '閉じる', figHint: 'クリックで拡大', figFail: 'この図を表示できません。クリックして原因を確認してください。', docToc: 'このページの内容',
         docClean: (n) => `許可されていない HTML 要素または属性を ${n} 個削除しました。`,
         broken: 'ページの構造が不完全です（スタイルやタイトルが正しく置き換えられていません）。表示が崩れる可能性があります。問題レポートをコピーして Claude との会話に貼り付けてください。',
         nodeAria: (label, up, down) => `${label}、上流 ${up} 件、下流 ${down} 件`, upstream: '上流', downstream: '下流', none: 'なし',
@@ -164,12 +164,14 @@ let viewing = false;
 // 文章內容由 Agent 寫入，可能混入不可信的資料：只留白名單內的元素與屬性，其餘在載入 Mermaid 之前移除。
 // script 與事件屬性另有 CSP 擋下；這裡擋的是 CSP 管不到的元素（meta、base、form、iframe、svg、style 等）與屬性（style、id、on*）。
 const DOC_TAGS = new Set(['H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'CODE', 'PRE',
-  'STRONG', 'EM', 'B', 'I', 'A', 'BR', 'HR', 'BLOCKQUOTE', 'SPAN', 'DIV', 'DL', 'DT', 'DD', 'KBD', 'MARK', 'SUB', 'SUP']);
-const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted',
+  'STRONG', 'EM', 'B', 'I', 'A', 'BR', 'HR', 'BLOCKQUOTE', 'SPAN', 'DIV', 'DL', 'DT', 'DD', 'KBD', 'MARK', 'SUB', 'SUP', 'FIGURE', 'FIGCAPTION', 'IMG']);
+const DOC_CLASSES = new Set(['lead', 'note', 'decide', 'muted', 'shots', 'phone', 'pick',
   // 線框稿：只有外觀，沒有互動。
   'mocks', 'mock', 'm-screen', 'm-bar', 'm-cols', 'm-side', 'm-row', 'm-field', 'm-btn', 'm-primary', 'm-dialog']);
 // 同資料夾（含子資料夾）裡的畫面檔。不含 scheme、開頭的 /、..、% 與反斜線，連不到資料夾以外的檔案。
 const DOC_FILE = /^(?:[\p{L}\p{N}_-]+\/)*[\p{L}\p{N}_-]+\.(?:html|png|jpg|jpeg|webp)$/u;
+// 圖片只收同資料夾的檔案，或已內嵌的點陣圖；不含 SVG，也不連外。
+const DOC_IMG = /^data:image\/(?:png|jpeg|webp);base64,[a-z\d+/]+=*$/i;
 let docRemoved = 0;
 function cleanDoc(node, top = true) {
   for (const child of [...node.children]) {
@@ -185,6 +187,8 @@ function cleanDoc(node, top = true) {
         else child.removeAttribute('class');
       } else if (child.tagName === 'A' && a.name === 'href' && (/^https?:\/\/[^\s]+$/i.test(v) || DOC_FILE.test(v))) {
         child.setAttribute('href', v);
+      } else if (child.tagName === 'IMG' && (a.name === 'alt' || (a.name === 'src' && (DOC_IMG.test(v) || (DOC_FILE.test(v) && !v.endsWith('.html')))))) {
+        child.setAttribute(a.name, v);
       } else if (cell && (a.name === 'colspan' || a.name === 'rowspan') && /^[1-9]\d?$/.test(v)) {
         child.setAttribute(a.name, v);
       } else {
@@ -2251,6 +2255,9 @@ function syncCard(d) {
   const svg = d.ok ? new DOMParser().parseFromString(d.svg.split(d.rid).join(`fig-${d.rid}`), 'image/svg+xml').documentElement : null;
   if (!svg || svg.nodeName !== 'svg') { box.replaceChildren(el('span', { class: 'fig-fail' }, T.figFail)); return; }
   svg.setAttribute('aria-hidden', 'true');
+  // Mermaid 以 max-width 限制在原始大小；寬螢幕上圖卡比圖寬很多，放大到最多 1.5 倍，字不會大得突兀。
+  const natural = parseFloat(svg.style.maxWidth);
+  if (natural > 0) svg.style.maxWidth = `${natural * 1.5}px`;
   box.replaceChildren(document.importNode(svg, true));
 }
 function enterViewer(k, from = null) {
@@ -2287,6 +2294,20 @@ article.querySelectorAll(':scope > table').forEach((table) => {
   const wrap = el('div', { class: 'table-wrap' });
   table.before(wrap);
   wrap.append(table);
+});
+// 截圖：點了以原始大小看，超出視窗時在框內捲動；Esc、關閉或點圖片返回。
+article.querySelectorAll('img').forEach((img) => {
+  const btn = el('button', { type: 'button', class: 'shot-open', 'aria-label': `${T.figOpen}: ${img.alt}` });
+  img.before(btn);
+  btn.append(img);
+  btn.addEventListener('click', () => {
+    const box = el('dialog', { class: 'shot-view', 'aria-label': img.alt });
+    box.append(el('button', { type: 'button', class: 'shot-close' }, T.close), el('img', { src: img.getAttribute('src'), alt: img.alt }));
+    box.addEventListener('click', () => box.close());
+    box.addEventListener('close', () => { box.remove(); btn.focus({ preventScroll: true }); });
+    document.body.append(box);
+    box.showModal();
+  });
 });
 sections.forEach((section, k) => {
   const title = section.dataset.title;
