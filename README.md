@@ -42,6 +42,7 @@ The skill's instructions are written in Traditional Chinese (Taiwan). Diagram la
 </picture>
 
 - An article first: conclusion, decisions, reasons and limits in text, with diagrams only where they help
+- Screenshots side by side: a proposal shows the current state next to each option; click an image to see it at full size
 - Full width: diagrams, tables and code fill the window, while text keeps a readable line length
 - Light / dark mode and Mermaid themes
 - Horizontal layout on landscape screens, plus a direction switch for each diagram
@@ -69,7 +70,7 @@ Writing into a repo or an existing document?
 |---|---|---|
 | **ASCII** | Simple diagrams in the chat: at most 5 nodes, at most 3 exits per branch, no crossing lines, no loops back, one direction | A `text` code block in the chat, with a legend |
 | **Doc** | Writing or updating a document | An embedded Mermaid code block using stable diagram types only, plus an ASCII fallback when the target platform needs one |
-| **Page** | A report, proposal, design note, analysis, comparison or review; two or more diagrams; or a single diagram that exceeds the ASCII limits | A local HTML file, opened in the browser: an article that stands on its own, with diagrams (Mermaid 12.1.0, ELK layout) shown as cards only where they help. Click a card for the single-diagram view; press Esc to go back. Without a local file system it falls back to an Artifact, a sent file, or text plus a Mermaid code block |
+| **Page** | A report, proposal, design note, analysis, comparison or review; two or more diagrams; or a single diagram that exceeds the ASCII limits | A local HTML file, opened in the browser: an article that stands on its own, with diagrams (Mermaid 12.1.0, ELK layout) shown as cards only where they help. Click a card for the single-diagram view; press Esc to go back. When the agent does not run on your computer it falls back to an Artifact, a sent file, or text plus a Mermaid code block |
 
 No diagram is added when the answer is a sentence or two, when a diagram carries no more information than the text, when the same diagram was already drawn in the conversation, or when you say you do not want diagrams.
 
@@ -110,6 +111,8 @@ skills/figdoc/
 |   +-- mermaid-guide.md      28 diagram types, general rules, examples, troubleshooting
 |   +-- doc-embedding.md      Document platforms, ASCII fallback rules
 |   `-- doc-page.md           Page structure, allowed HTML, converting from Markdown, proposals
++-- scripts/
+|   `-- embed-images.mjs     Embeds screenshots in the page
 `-- templates/
     +-- doc.html              Page template (Mermaid 12.1.0)
     +-- proposal.html         Reference layout for proposals, optional to follow

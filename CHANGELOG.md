@@ -10,7 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 ### Added
 - Added guidance for writing proposals: decisions come with a comparison table and the condition for picking the other option, current gaps come first, a success and a failure example come before the rules, what is not covered sits in the same table as what is, and numbers say where they come from
+- Added screenshots: a page can now hold PNG, JPEG and WebP images, showing the current state next to each option; click an image to see it at full size
+- Added "what to show": depending on what a proposal changes, it gives side-by-side screens, complete input and output, a diagram with the changes marked, or before-and-after numbers, and every option must be visible
+- Added `scripts/embed-images.mjs`, which embeds the images in the page so they are not lost when it is delivered as an Artifact or a file
 ### Changed
+- Delivery now starts from whether you and the file are on the same computer. When the agent runs in a container or in the cloud, it prefers tools that show the page directly, such as Artifacts, over giving you a file path
+- When a browser is available, the agent takes a screenshot and checks the page before delivering it
+- Converting from Markdown now keeps local images instead of replacing them with text
 - The article page now uses the full window width: diagrams, tables, code and wireframes fill it, while text stays at about 52 CJK characters per line; options shown as commands and output sit side by side on wide screens
 - The settings in the top-right corner now scroll away with the page while reading, so they no longer cover the content
 - Diagram cards now enlarge a diagram up to 1.5 times when it is narrower than the page

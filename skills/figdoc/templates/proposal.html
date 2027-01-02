@@ -16,6 +16,21 @@
 </dl>
 
 <h2>需要你決定</h2>
+<!-- 選項看得到樣子時，先放對照圖再問；畫面、命令輸出與架構都算，見 doc-page.md「要展示什麼」。拍不到截圖時改用 mocks。 -->
+<div class="shots">
+  <figure>
+    <figcaption><strong>現在</strong><br>{{現在的問題}}</figcaption>
+    <img src="screens/now.png" alt="{{現在的畫面}}">
+  </figure>
+  <figure>
+    <figcaption><strong>A {{做法}}</strong><br>{{差別與代價}}</figcaption>
+    <img src="screens/a.png" alt="{{A 的畫面}}">
+  </figure>
+  <figure class="pick">
+    <figcaption><strong>B {{做法}}（建議）</strong><br>{{差別與代價}}</figcaption>
+    <img src="screens/b.png" alt="{{B 的畫面}}">
+  </figure>
+</div>
 <!-- 一題有幾個選項要逐欄比較時用表格；幾題都能一兩句說完時用下面的 ol。兩種可以並用。 -->
 <p><strong class="decide">{{問題}}</strong>　{{決定的關鍵：哪一個事實會改變答案}}</p>
 <table class="decide">
@@ -37,7 +52,7 @@
 </table>
 
 <h2>用起來的樣子</h2>
-<!-- 先給一個成功與一個失敗的實例，再寫規則。畫面用 mocks 或連到實際畫面；命令、API、訊息用 pre。 -->
+<!-- 先給一個成功與一個失敗的實例，再寫規則。畫面用截圖，拍不到時用 mocks；已放在「需要你決定」的不重複。命令、API、訊息用 pre。 -->
 <p>{{誰在哪裡做什麼}}：</p>
 <pre><code>{{完整的命令、請求或訊息}}</code></pre>
 <p>{{失敗或被拒絕時}}：</p>

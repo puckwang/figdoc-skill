@@ -7,8 +7,8 @@
   1. 替換 LANG：使用者語言的 BCP 47 代碼，例如 zh-Hant-TW、en、ja。只能包含英數字與 -。
   2. 替換 TITLE 與 SUMMARY：頁面標題與一句話摘要。
   3. 替換 CONTENT：文章內容，寫成 HTML，直接放在 <main> 下。規則見 references/doc-page.md，重點：
-     - 只能用這些元素：h2 h3 h4 p ul ol li table thead tbody tr th td code pre strong em b i a br hr blockquote span div dl dt dd kbd mark sub sup。
-     - 只能用這些屬性：a 的 href（http 或 https 開頭，或同資料夾內的 html、圖片檔）、th 與 td 的 colspan 與 rowspan、class（lead、note、decide、muted，以及線框稿的 mocks、mock、m- 開頭的 class）。
+     - 只能用這些元素：h2 h3 h4 p ul ol li table thead tbody tr th td code pre strong em b i a br hr blockquote span div dl dt dd kbd mark sub sup figure figcaption img。
+     - 只能用這些屬性：a 的 href（http 或 https 開頭，或同資料夾內的 html、圖片檔）、th 與 td 的 colspan 與 rowspan、img 的 src（同資料夾內的 png、jpg、webp）與 alt、class（lead、note、decide、muted、shots、phone、pick，以及線框稿的 mocks、mock、m- 開頭的 class）。
        其他元素與屬性會在頁面載入時被移除，並在頁面上方提示。
      - 文字中的 < > & 要寫成 &lt; &gt; &amp;。
      - 每張圖放一個區塊，直接放在 <main> 下，不包在其他元素裡：
@@ -33,7 +33,7 @@
 <html lang="{{LANG}}" data-layout="doc">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BUILD' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BUILD' https://cdn.jsdelivr.net/npm/mermaid@12.1.0/; style-src 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
